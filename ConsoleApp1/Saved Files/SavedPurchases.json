@@ -1,0 +1,13 @@
+{
+  "1": {
+    "Id": 1,
+    "UserId": 2,
+    "Username": "User_guram",
+    "BookId": 1,
+    "BookTitle": "Berserk deluxe edition",
+    "Quantity": 1,
+    "UnitPrice": 149.00,
+    "TotalPrice": 149.00,
+    "PurchaseDate": "2026-12-01T19:00:20.2211284+04:00"
+  }
+}

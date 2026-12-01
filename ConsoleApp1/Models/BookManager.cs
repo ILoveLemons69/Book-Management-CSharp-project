@@ -5,8 +5,6 @@ namespace ConsoleApp1.Models
 {
     internal static class BookManager
     {
-
-        // BooksList-ი ინახავს ყველა Books-ის ობიექტს
         public static SortedList<int, Books> BooksList = new SortedList<int, Books>();
         public static JsonHelper jsonHelper = new JsonHelper();
         public static string ProjectPath = System.IO.Path.Combine(
@@ -16,7 +14,7 @@ namespace ConsoleApp1.Models
             "SavedBooks.json"
         );
 
-        // კონსოლში გამოაქვს ყველა Books.ToString-ი
+        // Load books
         public static void ShowBooks()
         {
             foreach (var book in BooksList.Values)
@@ -32,9 +30,7 @@ namespace ConsoleApp1.Models
             }
         }
 
-
-
-        // ამით მომხმარებელი პოულობს წიგნების ობიექტებს მათი სახელებით
+        // Load Books depending on the given value
         public static void SearchBooksByName(string value)
         {
             var matchedBooks = BooksList.Values
@@ -62,13 +58,11 @@ namespace ConsoleApp1.Models
                 Console.WriteLine("No Books were found!");
             }
         }
-
-
-        // ამით მომხმარებელი შლის ობიექტებს BooksList-იდან და SavedBooks.txt-იდან
-
+        
+        // Delete a certain Book by its ID
         public static async Task DeleteBooks(int id)
         {
-            bool deleted = await jsonHelper.DeleteBook(BooksList, id);
+            bool deleted = await jsonHelper.Delete(BooksList, id);
 
             if (deleted)
             {
@@ -84,31 +78,7 @@ namespace ConsoleApp1.Models
             Console.ForegroundColor = ConsoleColor.White;
         }
 
-        //file-ის წამკითხველი გამოიყენება ამ კლასში დამხმარე მეთოდად რომ გავასწოროდ თან მიმდევრობა და აიდი წიგნების წაშლისას.
-        public async static Task ReadFromFile()
-        {
-            string[] lines = File.ReadAllLines(ProjectPath);
-
-            foreach (string line in lines)
-            {
-                int startIndex = line.IndexOf('"') + 1;
-                int endIndex = line.IndexOf('"', startIndex);
-                string title = line.Substring(startIndex, endIndex - startIndex);
-
-                startIndex = line.IndexOf('"', endIndex + 1) + 1;
-                endIndex = line.IndexOf('"', startIndex);
-                string author = line.Substring(startIndex, endIndex - startIndex);
-
-                startIndex = line.IndexOf('"', endIndex + 1) + 1;
-                endIndex = line.IndexOf('"', startIndex);
-                string dateString = line.Substring(startIndex, endIndex - startIndex);
-
-                DateTime date = DateTime.ParseExact(dateString, "yyyy/MM/dd", CultureInfo.InvariantCulture);
-
-                Books book = new Books(title, author, date);
-            }
-        }
-
+        // Delete all Books
         public static async Task ClearBooks()
         {
             await jsonHelper.ClearFile();
@@ -122,11 +92,24 @@ namespace ConsoleApp1.Models
             Console.ForegroundColor = ConsoleColor.White;
         }
 
-        public static async Task UpdateBook(int id, string? title,
-            string? authorName, DateTime? releaseDate)
+        // Update a single Book's properties
+        public static async Task UpdateBook(
+            int id,
+            string? title,
+            string? authorName,
+            DateTime? releaseDate,
+            int? quantity,
+            decimal? price)
         {
-            bool updated = await jsonHelper.UpdateBook(BooksList, id, title,
-                authorName, releaseDate);
+            bool updated = await jsonHelper.Update(
+                BooksList,
+                id,
+                title,
+                authorName,
+                releaseDate,
+                quantity,
+                price
+            );
 
             if (updated)
             {
@@ -141,6 +124,5 @@ namespace ConsoleApp1.Models
 
             Console.ForegroundColor = ConsoleColor.White;
         }
-
     }
 }

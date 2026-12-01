@@ -1,0 +1,18 @@
+{
+  "1": {
+    "Id": 1,
+    "Username": "Guram",
+    "PasswordHash": "4RhCTOLz1t5ghRTR1iRooiC4kqWfuNf4\u002BjcL07\u002BhGiY=",
+    "PasswordSalt": "zXVMuijGSPg49VVqv2XVoQ==",
+    "Role": 1,
+    "Balance": 0
+  },
+  "2": {
+    "Id": 2,
+    "Username": "User_guram",
+    "PasswordHash": "xtWR4US8yR1rnfOT3yU90rTMwlFkt7OlvmMfy\u002BHLjnQ=",
+    "PasswordSalt": "qZGWxV2TEx2tjpxeCFafmg==",
+    "Role": 2,
+    "Balance": 0.00
+  }
+}

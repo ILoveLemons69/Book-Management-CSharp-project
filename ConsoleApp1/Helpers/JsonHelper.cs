@@ -1,9 +1,10 @@
-﻿using ConsoleApp1.Models;
+﻿using ConsoleApp1.Interfaces;
+using ConsoleApp1.Models;
 using System.Text.Json;
 
 namespace ConsoleApp1.Helpers
 {
-    internal class JsonHelper : Storage
+    internal class JsonHelper : IStorage<Books>
     {
         private static readonly string Path = BookManager.ProjectPath;
 
@@ -12,16 +13,16 @@ namespace ConsoleApp1.Helpers
             WriteIndented = true,
             PropertyNameCaseInsensitive = true,
         };
-        // აქ ხდება ფაილში წიგნების შენახვა
-        public override async Task SaveBooks(SortedList<int, Books> books)
+        // here books are saved
+        public async Task Save(SortedList<int, Books> books)
         {
             string json = JsonSerializer.Serialize(books, Options);
 
             await File.WriteAllTextAsync(BookManager.ProjectPath, json);
         }
 
-        // აქ ხდება წიგნების გამოჩენა კონსოლში
-        public override async Task<SortedList<int, Books>> LoadBooks()
+        // here the books are loaded
+        public async Task<SortedList<int, Books>> Load()
         {
             if (!File.Exists(Path))
             {
@@ -38,14 +39,13 @@ namespace ConsoleApp1.Helpers
             SortedList<int, Books> books = JsonSerializer.Deserialize<SortedList<int, Books>>(json, Options)
                 ?? new SortedList<int, Books>();
 
-            // ამ ხაზით ჩვენ შეგვიძლია დარწმუნებული ვიყოთ რომ ობიექტების Id მახასიათებლები არ გამეორდებიან
             Books.IdCounter = books.Count > 0 ? books.Keys.Max() : 0;
 
             return books;
         }
 
-        // აქ ხდება ერთი არჩეული წიგნის წაშლა
-        public override async Task<bool> DeleteBook(
+        // here we can delete a book
+        public async Task<bool> Delete(
             SortedList<int, Books> books, int id)
         {
             if (!books.Remove(id))
@@ -53,21 +53,27 @@ namespace ConsoleApp1.Helpers
                 return false;
             }
 
-            await SaveBooks(books);
+            await Save(books);
 
             return true;
         }
 
-        // აქ ხდება მთლიანი ფაილის გასუფთავება
-        public override async Task<bool> ClearFile()
+        // here we can clear all the books
+        public async Task<bool> ClearFile()
         {
             await File.WriteAllTextAsync(Path, string.Empty);
             return true;
         }
 
-        // აქ ხდება ფაილში ერთი წიგნის ობიექტის განახლება
-        public override async Task<bool> UpdateBook(SortedList<int, Books> books, int id, string? title,
-            string? authorName, DateTime? releaseDate)
+        // here we can update a book
+        public async Task<bool> Update(
+            SortedList<int, Books> books,
+            int id,
+            string? title,
+            string? authorName,
+            DateTime? releaseDate,
+            int? quantity,
+            decimal? price)
         {
             if (!books.TryGetValue(id, out Books? book))
             {
@@ -83,7 +89,13 @@ namespace ConsoleApp1.Helpers
             if (releaseDate.HasValue)
                 book.ReleaseDate = releaseDate.Value;
 
-            await SaveBooks(books);
+            if (quantity.HasValue)
+                book.Quantity = quantity.Value;
+
+            if (price.HasValue)
+                book.Price = price.Value;
+
+            await Save(books);
 
             return true;
         }
